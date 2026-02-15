@@ -1,0 +1,92 @@
+/* Archive quantity add-to-cart: form and +/- controls */
+
+.archive-qty-cart-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em;
+}
+
+.archive-qty-selector {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.archive-qty-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25em;
+    height: 2.25em;
+    padding: 0 0.4em;
+    margin: 0;
+    border: none;
+    background: rgba(0, 0, 0, 0.06);
+    color: inherit;
+    font-size: 1em;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.archive-qty-btn:hover {
+    background: rgba(0, 0, 0, 0.12);
+}
+
+.archive-qty-btn:focus {
+    outline: none;
+}
+
+.archive-qty-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.archive-qty-selector .quantity {
+    display: inline-flex;
+    align-items: stretch;
+    margin: 0;
+    border: none;
+    margin-top: 0 !important;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+}
+
+.archive-qty-selector .quantity input.qty {
+    width: 80%;
+    min-height: 2.25em;
+    margin: 0;
+    padding: 0 0.35em;
+    border: none;
+    border-left: 1px solid currentColor;
+    border-right: 1px solid currentColor;
+    text-align: center;
+    font-size: 1em;
+    -moz-appearance: textfield;
+    max-width: 100%;
+}
+
+.archive-qty-selector .quantity input.qty::-webkit-outer-spin-button,
+.archive-qty-selector .quantity input.qty::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.archive-qty-selector .quantity input.qty:focus {
+    outline: none;
+}
+
+.archive-qty-selector .quantity input.qty:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+.archive-qty-cart-form .button {
+    flex-shrink: 0;
+}
+

@@ -1,0 +1,69 @@
+/* Product Image Swatches – replace variation dropdowns with images */
+
+.product-swatch-wrapper {
+    position: relative;
+    margin: 0 0 1em 0;
+}
+
+.product-image-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.product-swatch-item {
+    margin: 0;
+    padding: 0;
+}
+
+.product-swatch-button {
+    display: block;
+    padding: 0;
+    margin: 0;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    min-width: 50px;
+    min-height: 50px;
+    box-sizing: border-box;
+}
+
+.product-swatch-button:hover {
+    border-color: #999;
+}
+
+.product-swatch-item.selected .product-swatch-button,
+.product-swatch-button:focus {
+    border-color: #000;
+    box-shadow: 0 0 0 1px #000;
+    outline: none;
+}
+
+.product-swatch-button img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    vertical-align: middle;
+}
+
+.product-swatch-button .product-swatch-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 50px;
+    min-height: 50px;
+    padding: 0 8px;
+    font-size: 0.85em;
+    text-align: center;
+}
+
+.product-swatch-select {
+    /* Hidden but available for WooCommerce variation script */
+}
