@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Product Image Swatches
  * Plugin URI: https://github.com/mircearek/wp-utils
- * Description: Replaces variation dropdowns with image swatches (each variation's image) on variable products.
- * Version: 1.0
+ * Description: Replaces variation dropdowns with image swatches and lists each variation with its own Add to Cart button on variable products.
+ * Version: 1.1
  * Author: Mircea
  * Author URI: https://github.com/mircearek/wp-utils
  * 
@@ -15,13 +15,14 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Replaces variation attribute dropdowns with image swatches.
+ * Replaces variation attribute dropdowns with image swatches and adds per-variation Add to Cart.
  */
 class Product_Image_Swatches {
 
     public function __construct() {
         add_filter('woocommerce_dropdown_variation_attribute_options_html', array($this, 'swatch_html'), 20, 2);
         add_action('wp_enqueue_scripts', array($this, 'enqueue_assets'));
+        add_action('woocommerce_after_add_to_cart_form', array($this, 'render_variations_add_to_cart_list'));
     }
 
     /**
@@ -128,6 +129,116 @@ class Product_Image_Swatches {
             }
         }
         return $result;
+    }
+
+    /**
+     * Output a list of all variations, each with its own Add to Cart button.
+     * Renders after the main add-to-cart form so we can use separate forms per variation.
+     */
+    public function render_variations_add_to_cart_list() {
+        global $product;
+        if (!$product || !$product->is_type('variable')) {
+            return;
+        }
+
+        $variations = $product->get_available_variations();
+        if (empty($variations)) {
+            return;
+        }
+
+        $product_id = $product->get_id();
+        $action     = esc_url($product->add_to_cart_url());
+
+        echo '<div class="product-variations-add-to-cart-list" aria-label="' . esc_attr__('Add each variation to cart', 'woocommerce') . '">';
+        echo '<h4 class="product-variations-list-title">' . esc_html__('Add variation to cart', 'woocommerce') . '</h4>';
+        echo '<ul class="product-variations-list">';
+
+        foreach ($variations as $variation_data) {
+            $variation_id = $variation_data['variation_id'];
+            $variation    = wc_get_product($variation_id);
+            if (!$variation || !$variation->is_purchasable() || !$variation->is_in_stock()) {
+                continue;
+            }
+
+            $attrs    = $variation_data['attributes'] ?? array();
+            $img      = $variation_data['image'] ?? null;
+            $thumb_src = '';
+            $img_alt  = '';
+            if ($img && is_array($img)) {
+                $thumb_src = $img['thumb_src'] ?? $img['src'] ?? '';
+                $img_alt   = $img['alt'] ?? '';
+            }
+            $attr_labels = $this->get_variation_attribute_labels($product, $attrs);
+
+            echo '<li class="product-variation-row" data-variation_id="' . esc_attr($variation_id) . '">';
+            echo '<form class="product-variation-add-to-cart-form" method="post" enctype="multipart/form-data" action="' . $action . '">';
+
+            wp_nonce_field('woocommerce-add-to-cart', 'woocommerce-add-to-cart-nonce');
+            echo '<input type="hidden" name="add-to-cart" value="' . esc_attr($product_id) . '" />';
+            echo '<input type="hidden" name="product_id" value="' . esc_attr($product_id) . '" />';
+            echo '<input type="hidden" name="variation_id" value="' . esc_attr($variation_id) . '" />';
+            foreach ($attrs as $attr_key => $attr_value) {
+                if ($attr_value !== '') {
+                    echo '<input type="hidden" name="' . esc_attr($attr_key) . '" value="' . esc_attr($attr_value) . '" />';
+                }
+            }
+
+            echo '<div class="product-variation-row-inner">';
+            if ($thumb_src) {
+                echo '<span class="product-variation-thumb"><img src="' . esc_url($thumb_src) . '" alt="' . esc_attr($img_alt) . '" width="60" height="60" loading="lazy" /></span>';
+            }
+            echo '<span class="product-variation-details">';
+            echo '<span class="product-variation-attributes">' . wp_kses_post(implode(', ', $attr_labels)) . '</span>';
+            echo '<span class="product-variation-price">' . $variation->get_price_html() . '</span>';
+            echo '</span>';
+            woocommerce_quantity_input(
+                array(
+                    'min_value'   => $variation->get_min_purchase_quantity(),
+                    'max_value'   => $variation->get_max_purchase_quantity(),
+                    'input_value' => $variation->get_min_purchase_quantity(),
+                    'input_name'  => 'quantity',
+                ),
+                $variation,
+                true
+            );
+            echo '<button type="submit" class="button product-variation-add-to-cart-btn">' . esc_html__('Add to cart', 'woocommerce') . '</button>';
+            echo '</div>';
+            echo '</form>';
+            echo '</li>';
+        }
+
+        echo '</ul></div>';
+    }
+
+    /**
+     * Get human-readable labels for variation attributes.
+     *
+     * @param WC_Product_Variable $product Variable product.
+     * @param array               $attrs  Raw attribute key => value (slugs).
+     * @return array List of label strings.
+     */
+    private function get_variation_attribute_labels($product, array $attrs) {
+        $labels = array();
+        foreach ($attrs as $attr_key => $slug) {
+            if ($slug === '') {
+                continue;
+            }
+            $attribute_name = str_replace('attribute_', '', $attr_key);
+            $taxonomy       = wc_attribute_taxonomy_name($attribute_name);
+            if (taxonomy_exists($taxonomy)) {
+                $term = get_term_by('slug', $slug, $taxonomy);
+                $labels[] = $term && !is_wp_error($term) ? $term->name : $slug;
+            } else {
+                $options = $product->get_attribute($attribute_name);
+                if (is_string($options)) {
+                    $options = array_map('trim', explode('|', $options));
+                    $labels[] = in_array($slug, $options, true) ? $slug : $slug;
+                } else {
+                    $labels[] = $slug;
+                }
+            }
+        }
+        return $labels;
     }
 
     public function enqueue_assets() {

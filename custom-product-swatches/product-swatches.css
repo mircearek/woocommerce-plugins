@@ -67,3 +67,88 @@
 .product-swatch-select {
     /* Hidden but available for WooCommerce variation script */
 }
+
+/* Hide default single Add to cart and quantity; we use per-variation buttons instead */
+.single-product .summary .single_variation_wrap .quantity,
+.single-product .summary .single_variation_wrap .single_add_to_cart_button {
+    display: none !important;
+}
+
+/* Per-variation Add to Cart list */
+.product-variations-add-to-cart-list {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e5e5e5;
+}
+
+.product-variations-list-title {
+    margin: 0 0 0.75rem 0;
+    font-size: 1em;
+}
+
+.product-variations-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.product-variation-row {
+    margin: 0 0 0.75rem 0;
+    padding: 0;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.product-variation-row:last-child {
+    margin-bottom: 0;
+}
+
+.product-variation-add-to-cart-form {
+    margin: 0;
+}
+
+.product-variation-row-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+}
+
+.product-variation-thumb {
+    flex-shrink: 0;
+}
+
+.product-variation-thumb img {
+    display: block;
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.product-variation-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.product-variation-attributes {
+    font-size: 0.9em;
+    color: #333;
+}
+
+.product-variation-price {
+    font-weight: 600;
+}
+
+.product-variation-add-to-cart-form .quantity {
+    margin: 0;
+}
+
+.product-variation-add-to-cart-btn {
+    white-space: nowrap;
+}
